@@ -77,3 +77,17 @@ What the research actually supports is thin.
 5. What is the real fee, and how does it vary by channel? [co][cp]
 6. Does Notice 43 help or hurt Hubtel's pitch, and is there a deadline? [mk]
 7. Which PSP do each segment's prospects use today? [cp]
+
+## How the ICP is used in HubSpot
+
+Added 2026-11-26. Gaming operators workflow only. It does not change the ICP above. Tags: Verified (built and tested), INFERRED, TODO, as in [lifecycle.md](../crm/lifecycle.md).
+
+Clay scored each brand before import. The result is stored in the HubSpot company property **ICP fit** (with **ICP reason** beside it). Verified.
+
+| ICP fit value | Brands | Workflow that acts on it |
+|---|---|---|
+| Meets | 32 | Workflow 1: MQL, owner, call task, internal email |
+| Needs review | 12 | Workflow 2: task to review the domain and ICP |
+| Doesn't meet | 2 | Workflow 2: task to check if the brand already uses Hubtel, do not cold contact |
+
+Counts total 46. Details are in [workflows.md](../crm/workflows.md).
