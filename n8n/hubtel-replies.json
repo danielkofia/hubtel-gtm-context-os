@@ -1,0 +1,330 @@
+{
+  "name": "Hubtel reply triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hubtel-reply",
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "5d2c7e4a-8b1f-4c3d-9e2a-7f6b5a4c3d21"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Hubtel reply rules. Keep this simple on purpose.\n// 1. Unsubscribe words first. Any match routes to unsubscribe, even if other words are present.\n// 2. Then interested words. Any match routes to interested.\n// 3. Nothing matched routes to review.\nconst UNSUBSCRIBE_WORDS = ['unsubscribe', 'remove', 'stop', 'not interested', 'opt out'];\nconst INTERESTED_WORDS = ['demo', 'pricing', 'price', 'fees', 'rates', 'call', 'send', 'book', 'api', 'integrate'];\n\n// Lowercase the reply and split it into whole words, so 'api' does not match 'capital'.\nfunction normalise(text) {\n  const tokens = String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);\n  return ' ' + tokens.join(' ') + ' ';\n}\n\nfunction matches(norm, words) {\n  return words.filter(w => norm.includes(' ' + w + ' '));\n}\n\nreturn $input.all().map(item => {\n  // The Webhook node puts the POST body under json.body.\n  const b = item.json.body || item.json;\n  const reply = String(b.reply || '');\n  const norm = normalise(reply);\n\n  const unsub = matches(norm, UNSUBSCRIBE_WORDS);\n  const interested = matches(norm, INTERESTED_WORDS);\n\n  let category, route, reasons;\n  if (unsub.length) {\n    category = 'unsubscribe';\n    route = 'unsubscribe';\n    reasons = 'unsubscribe words: ' + unsub.join(', ');\n  } else if (interested.length) {\n    category = 'interested';\n    route = 'interested';\n    reasons = 'interested words: ' + interested.join(', ');\n  } else {\n    category = 'other';\n    route = 'review';\n    reasons = 'no keyword matched';\n  }\n\n  return {\n    json: {\n      first_name: b.first_name || '',\n      email: b.email || '',\n      company: b.company || '',\n      reply,\n      category,\n      route,\n      reasons\n    }\n  };\n});"
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000002",
+      "name": "Classify reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [360, 0]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c3d2-0001-4a00-9000-000000000001",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "interested",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "interested"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c3d2-0002-4a00-9000-000000000002",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "unsubscribe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unsubscribe"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c3d2-0003-4a00-9000-000000000003",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000003",
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Interested",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "reply": "={{ $json.reply }}",
+            "category": "={{ $json.category }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "first_name", "displayName": "first_name", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "email", "displayName": "email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "company", "displayName": "company", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "reply", "displayName": "reply", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "route", "displayName": "route", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "reasons", "displayName": "reasons", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000004",
+      "name": "Interested tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [960, -150]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Suppression",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "reply": "={{ $json.reply }}",
+            "category": "={{ $json.category }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "first_name", "displayName": "first_name", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "email", "displayName": "email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "company", "displayName": "company", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "reply", "displayName": "reply", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "route", "displayName": "route", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "reasons", "displayName": "reasons", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000005",
+      "name": "Suppression tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [960, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Review",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "reply": "={{ $json.reply }}",
+            "category": "={{ $json.category }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "first_name", "displayName": "first_name", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "email", "displayName": "email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "company", "displayName": "company", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "reply", "displayName": "reply", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "route", "displayName": "route", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "reasons", "displayName": "reasons", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000006",
+      "name": "Review tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [960, 150]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "PASTE_YOUR_SLACK_WEBHOOK_URL_HERE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'Interested reply from ' + $json.first_name + ' at ' + $json.company + ':\\n' + $json.reply }) }}",
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000007",
+      "name": "Slack: interested",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, -250]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $json.first_name }}",
+          "companyName": "={{ $json.company }}"
+        },
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000008",
+      "name": "HubSpot: create contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [1320, -100],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "PASTE_YOUR_SLACK_WEBHOOK_URL_HERE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'Reply needs review from ' + $json.first_name + ' at ' + $json.company + ':\\n' + $json.reply + '\\nReasons: ' + $json.reasons }) }}",
+        "options": {}
+      },
+      "id": "0b8f6a1e-1c2d-4e3f-9a01-000000000009",
+      "name": "Slack: needs review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 250]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          { "node": "Classify reply", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Classify reply": {
+      "main": [
+        [
+          { "node": "Route", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          { "node": "Interested tab", "type": "main", "index": 0 },
+          { "node": "Slack: interested", "type": "main", "index": 0 },
+          { "node": "HubSpot: create contact", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Suppression tab", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Review tab", "type": "main", "index": 0 },
+          { "node": "Slack: needs review", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}
