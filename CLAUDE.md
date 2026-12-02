@@ -17,6 +17,7 @@ Hubtel is a Ghana-based payments and digital commerce company, founded 2005 as S
 - `output/outbound/`: cold email, LinkedIn DMs and call scripts. Read before writing or reusing outbound copy.
 - `output/socials/`: social posts and calendars. Read before drafting or scheduling posts.
 - `output/paid-ads/`: ad copy, creative briefs and targeting. Read before building or revising paid campaigns.
+- `n8n/`: n8n workflows. Read `n8n/CLAUDE.md` before building or changing a workflow.
 - `tools/`: scripts and integrations. Read before building anything new, to see what exists.
 - `weekly-priorities/`: one file per ISO week (YYYY-Www.md). Read first every session.
 - `work-log/`: one file per ISO week, same name as the priorities file. Read to see recent changes, and write to it after every change.
