@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubtel GTM System · Daniel Kofi Agyei</title>
+<meta name="description" content="Case study: turning Ghana's gaming licence register into scored, routed leads with Clay, HubSpot and n8n.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23111113'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='700' font-size='24' fill='%23F0703A' text-anchor='middle'%3EDA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('shown')},2500)</script>
+<script src="../site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="topnav" aria-label="Main">
+  <ul>
+    <li><a href="../index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>/</a></li>
+    <li><a href="../playground.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 13.6h7L10.2 22 20 10.2h-7z"/></svg>/playground</a></li>
+    <li><a href="../about.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c.6-4.2 3.9-6.5 8-6.5s7.4 2.3 8 6.5z"/></svg>/about</a></li>
+  </ul>
+</nav>
+
+<main id="main" class="wrap">
+  <a class="back" href="../index.html"><span aria-hidden="true">←</span> back to /</a>
+
+  <header class="p-hero">
+    <h1 class="reveal">Hubtel GTM System</h1>
+    <p class="lede reveal d1">Turned Ghana's gaming licence register into scored, routed leads with Clay, HubSpot and n8n. Built during the Trefford GTM Engineering bootcamp, Cohort 1.</p>
+    <ul class="tags reveal d1" aria-label="Tools"><li>Clay</li><li>Claygent</li><li>HubSpot</li><li>n8n</li><li>Google Sheets</li><li>Slack</li><li>Claude Code</li></ul>
+    <div class="p-stats reveal d2">
+      <div><b>46</b><span>licensed brands scored</span></div>
+      <div><b>32</b><span>MQLs from WF1</span></div>
+      <div><b>6 of 34</b><span>operators with a contact</span></div>
+    </div>
+  </header>
+
+  <!-- Problem -->
+  <section class="p-sec" aria-labelledby="s1">
+    <p class="label reveal">01 · problem</p>
+    <h2 id="s1" class="reveal">Standard outbound needs signals. Ghana has very few.</h2>
+    <p class="reveal">Hubtel is a Ghana-based payments and digital commerce company, founded in 2005 as SMSGH. It reports 722 staff and over 8,000 businesses (self-reported). <span class="src">(<a href="https://news.hubtel.com/2025/04" target="_blank" rel="noopener">Hubtel news, Apr 2025</a>)</span> Betting operators were my target segment because Hubtel has published a gaming case study, though it doesn't name the customer. <span class="src">(<a href="https://news.hubtel.com/from-zero-to-ghs-162b-how-a-pan-african-betting-company-built-its-entire-ghana-payment-operation-on-hubtel/" target="_blank" rel="noopener">case study</a>)</span></p>
+    <p class="reveal">The usual playbook watches hiring posts, funding, technographics and website visitors. Here, LinkedIn even undercounts Hubtel itself (557 profiles vs 722 staff), and funding rounds are rare.</p>
+    <div class="hypo reveal">
+      <span class="badge">Hypothesis</span>
+      <p>A licensed online betting operator takes deposits and pays out winnings in Ghana every day, so it needs local pay-in and payout rails: mobile money, USSD, payout APIs.</p>
+      <p class="small">My hypothesis, not a fact. No operator has confirmed it, and Hubtel hasn't approved any claims for outreach.</p>
+    </div>
+  </section>
+
+  <!-- Context OS -->
+  <section class="p-sec" aria-labelledby="s2">
+    <p class="label reveal">02 · context os</p>
+    <h2 id="s2" class="reveal">A brain in Markdown, read before every task</h2>
+    <p class="reveal">One Git repo holds the research, ICP, personas, signal matrix, positioning and messaging. Claude Code reads it before it targets, writes or builds anything. Every fact is tagged:</p>
+    <div class="list reveal">
+      <div><span class="k">verified</span>Checked at a source, with URL and date.</div>
+      <div><span class="k">inferred</span>My reading, clearly marked as mine.</div>
+      <div><span class="k">not found</span>I looked, found nothing, and wrote that down instead of guessing.</div>
+    </div>
+    <p class="reveal">The ICP has five layers and five segments ranked by proof. The signal matrix scores ten signals out of 12. <code class="mono">facts.md</code> is the only source of claims for copy, and it has none approved yet, so nothing has been sent.</p>
+  </section>
+
+  <!-- Signals and the pivot -->
+  <section class="p-sec" aria-labelledby="s3">
+    <p class="label reveal">03 · signals and the pivot</p>
+    <h2 id="s3" class="reveal">Two signals flopped. A register won.</h2>
+    <div class="tests reveal">
+      <div><span class="k">hiring posts</span><b>0</b><span>ICP matches in 13 postings (5 in Ghana), 30 days</span></div>
+      <div><span class="k">public tenders</span><b>0/119</b><span>open GHANEPS tenders about payments</span></div>
+      <div class="win"><span class="k">licence register ✓</span><b>47</b><span>named online brands in 88 licence rows</span></div>
+    </div>
+    <p class="reveal">So I moved from signal-led to account-based: the Gaming Commission register became the list. Its TLS certificate had expired, so I read it with a web extract tool for $0.00025. Brands route on two reads: new to the register or not, and hiring for payments roles or not. The "listed, not hiring" cell is held, because any payments provider could send that message.</p>
+  </section>
+
+  <!-- System design -->
+  <section class="p-sec" aria-labelledby="s4">
+    <p class="label reveal">04 · system design</p>
+    <h2 id="s4" class="reveal">Clay scores, HubSpot hands off, n8n routes</h2>
+    <figure class="shot wide reveal">
+      <button class="frame" type="button" data-full="../assets/14-whiteboard.png" data-caption="The full system: two lanes, seven stages, two decisions.">
+        <img src="../assets/14-whiteboard.png" width="1642" height="967" alt="System diagram. Lane 1: licence register with 46 brands, Clay enrich, an ICP fit decision splitting 32, 12 and 2, then HubSpot workflows and pipeline. Lane 2: Clay finds 6 contacts and 2 work emails, n8n routes by fit_score to hot, other or review, then Google Sheet, Slack and an error path." loading="lazy">
+      </button>
+      <figcaption><b>Two lanes.</b> Weeks 1 to 3 score accounts and hand them off. Week 4 routes the contacts. Click to enlarge.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Clay -->
+  <section class="p-sec" aria-labelledby="s5">
+    <p class="label reveal">05 · clay</p>
+    <h2 id="s5" class="reveal">46 brands in, 34 domains out</h2>
+    <ul class="dots reveal">
+      <li>Waterfall Company Domain gave poor results, so I switched to <b>Claygent</b>: <b>34 of 46</b> domains at high confidence, about 0.1 credits a row.</li>
+      <li>Claygent also checked each site for a Hubtel mention, a hint of an existing customer.</li>
+      <li>ICP verdicts: <b>32 Meets · 12 Needs review · 2 Doesn't meet</b>. Both "Doesn't meet" brands mention Hubtel.</li>
+      <li>Contacts: 34 scored operators → <b>6 contacts</b> → <b>2 work emails</b>. SportyBet stayed on the exclusion list.</li>
+    </ul>
+  </section>
+
+  <!-- HubSpot -->
+  <section class="p-sec" aria-labelledby="s6">
+    <p class="label reveal">06 · hubspot</p>
+    <h2 id="s6" class="reveal">Every brand gets a next step</h2>
+    <p class="reveal">10 company and 3 deal properties, a lifecycle from Lead to Customer, and the pipeline "Hubtel – Betting operators" (Discovery held 20% → Integration scoping 40% → Proposal 60% → Contracting 80% → Closed). SQL is manual on purpose: a human confirms the payments need.</p>
+    <div class="list reveal">
+      <div><span class="k">wf1 · 32 enrolled</span>Meets + Lead → MQL, owner, call task, internal email.</div>
+      <div><span class="k">wf2 · 14 enrolled</span>Needs review → review task. Doesn't meet → "check if already a Hubtel customer, do not cold contact".</div>
+      <div><span class="k">wf3 · tested</span>SQL → deal at Discovery held → Opportunity.</div>
+    </div>
+    <p class="reveal">The class build sends a form record to Clay and waits. Mine is an outbound list, so Clay scores it before import and three simple workflows route it. Trade-off: new brands aren't scored automatically yet.</p>
+    <div class="shots-2">
+      <figure class="shot reveal"><button class="frame" type="button" data-full="../assets/03-hubspot-pipeline.png" data-caption="Deal pipeline with the test deal at Discovery held."><img src="../assets/03-hubspot-pipeline.png" width="1607" height="905" alt="HubSpot deals board for the Hubtel Betting operators pipeline with one test deal at Discovery held." loading="lazy"></button><figcaption><b>Pipeline.</b> One test deal, as planned.</figcaption></figure>
+      <figure class="shot reveal d1"><button class="frame" type="button" data-full="../assets/o4-hubspot-wf1.png" data-caption="WF1: Lead to MQL."><img src="../assets/o4-hubspot-wf1.png" width="1906" height="942" alt="HubSpot workflow: trigger, set lifecycle stage, set company owner, create task, send internal email." loading="lazy"></button><figcaption><b>WF1.</b> Lead to MQL in four actions.</figcaption></figure>
+      <figure class="shot reveal"><button class="frame" type="button" data-full="../assets/05-hubspot-wf2.png" data-caption="WF2: branch on ICP fit."><img src="../assets/05-hubspot-wf2.png" width="1892" height="947" alt="HubSpot workflow branching on ICP fit into Doesn't meet, Needs review and None met, each with its own task or end." loading="lazy"></button><figcaption><b>WF2.</b> One branch per verdict.</figcaption></figure>
+      <figure class="shot reveal d1"><button class="frame" type="button" data-full="../assets/06-hubspot-wf3.png" data-caption="WF3: SQL to deal."><img src="../assets/06-hubspot-wf3.png" width="1886" height="961" alt="HubSpot workflow: when lifecycle is Sales Qualified Lead, create a deal and set lifecycle to Opportunity." loading="lazy"></button><figcaption><b>WF3.</b> SQL becomes a deal.</figcaption></figure>
+      <figure class="shot reveal"><button class="frame" type="button" data-full="../assets/07-hubspot-task.png" data-caption="Tasks created by WF1 and WF2."><img src="../assets/07-hubspot-task.png" width="1612" height="912" alt="HubSpot tasks board with call, review and do-not-contact tasks." loading="lazy"></button><figcaption><b>Tasks.</b> Call, review, or hands off.</figcaption></figure>
+      <figure class="shot reveal d1"><button class="frame" type="button" data-full="../assets/08-hubspot-deal.png" data-caption="Test company: Opportunity, deal at Discovery held."><img src="../assets/08-hubspot-deal.png" width="1607" height="902" alt="HubSpot company record for ZZ test operator at Opportunity with one deal at Discovery held." loading="lazy"></button><figcaption><b>WF3 result.</b> Test company, now an Opportunity.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- n8n -->
+  <section class="p-sec" aria-labelledby="s7">
+    <p class="label reveal">07 · n8n</p>
+    <h2 id="s7" class="reveal">A row walks in. It always walks out somewhere.</h2>
+    <p class="reveal">A Clay HTTP API column posts each scored contact to an n8n webhook. A Code node cleans it, a Switch routes it: <b>review</b> if fit_score or email is missing, <b>hot</b> at 70 or higher, <b>other</b> below 70. Every row lands in the Leads tab (updated by email, so repeats don't duplicate), every run logs to Runs, hot leads ping Slack, and a failed write posts the row to Slack so nothing is lost. Validated: 0 errors, 0 warnings.</p>
+    <p class="reveal"><a class="gh" href="https://github.com/danielkofia/hubtel-gtm-context-os/blob/main/n8n/clay-to-sheet.json" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>n8n/clay-to-sheet.json</a></p>
+    <figure class="shot wide reveal"><button class="frame" type="button" data-full="../assets/09-n8n-canvas.png" data-caption="The n8n canvas."><img src="../assets/09-n8n-canvas.png" width="1890" height="896" alt="n8n canvas: webhook, clean and route, route by fit, Leads writes, Runs logs, Slack hot alert and an error path." loading="lazy"></button><figcaption><b>Canvas.</b> Webhook → clean → route → write, alert, log. Every write has an error exit.</figcaption></figure>
+    <div class="shots-2">
+      <figure class="shot reveal"><button class="frame" type="button" data-full="../assets/01-clay-table-redacted.png" data-caption="Clay operators table with fit_score and the HTTP API column. Emails redacted."><img src="../assets/01-clay-table-redacted.png" width="1912" height="956" alt="Clay table with Brand, ICP fit, Clean Domain, fit_score, a redacted Email column and HTTP API status codes." loading="lazy"></button><figcaption><b>Clay.</b> Status 200 means n8n caught it. Emails redacted.</figcaption></figure>
+      <figure class="shot reveal d1"><button class="frame" type="button" data-full="../assets/09b-n8n-executions.png" data-caption="n8n executions."><img src="../assets/09b-n8n-executions.png" width="1901" height="910" alt="n8n executions list with successful runs and one earlier error." loading="lazy"></button><figcaption><b>Executions.</b> Mostly green, one caught error.</figcaption></figure>
+      <figure class="shot reveal"><button class="frame" type="button" data-full="../assets/10-sheet-leads-redacted.png" data-caption="Leads tab. Real contacts redacted."><img src="../assets/10-sheet-leads-redacted.png" width="1905" height="961" alt="Leads sheet with route and reason columns; three fictional test rows and four redacted real contacts." loading="lazy"></button><figcaption><b>Leads.</b> Test rows plus real ones (redacted).</figcaption></figure>
+      <figure class="shot reveal d1"><button class="frame" type="button" data-full="../assets/11-sheet-runs.png" data-caption="Runs tab: one row per run."><img src="../assets/11-sheet-runs.png" width="1902" height="957" alt="Runs sheet with timestamp, route and status, including one leads_write_failed." loading="lazy"></button><figcaption><b>Runs.</b> One log row per run.</figcaption></figure>
+      <figure class="shot reveal"><button class="frame" type="button" data-full="../assets/12-slack-alerts-redacted.png" data-caption="Slack hot lead alerts. Real contact redacted."><img src="../assets/12-slack-alerts-redacted.png" width="1892" height="871" alt="Slack channel with hot lead alerts; the real contact is redacted." loading="lazy"></button><figcaption><b>Slack.</b> 🔥 for every hot lead.</figcaption></figure>
+      <figure class="shot reveal d1"><button class="frame" type="button" data-full="../assets/13-slack-error.png" data-caption="Error path: failed writes posted to Slack with the full row."><img src="../assets/13-slack-error.png" width="1897" height="871" alt="Slack messages saying the Leads tab write failed, with the error and the full row for fictional test contacts." loading="lazy"></button><figcaption><b>Error path.</b> Failed write, lead still safe.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="p-sec" aria-labelledby="s8">
+    <p class="label reveal">08 · results</p>
+    <h2 id="s8" class="reveal">Real numbers, small ones included</h2>
+    <div class="tests reveal">
+      <div><span class="k">domains</span><b>34/46</b><span>found by Claygent</span></div>
+      <div><span class="k">icp verdicts</span><b>32·12·2</b><span>meets · review · no</span></div>
+      <div><span class="k">hubspot</span><b>32+14</b><span>MQLs + routed tasks</span></div>
+      <div><span class="k">contacts</span><b>6/34</b><span>about 18%, the bottleneck</span></div>
+      <div><span class="k">work emails</span><b>2</b><span>found</span></div>
+      <div><span class="k">live n8n rows</span><b>2·4</b><span>hot · review</span></div>
+    </div>
+    <p class="reveal muted">No messages sent yet. These are build results, not pipeline.</p>
+  </section>
+
+  <!-- What broke -->
+  <section class="p-sec" aria-labelledby="s9">
+    <p class="label reveal">09 · what broke</p>
+    <h2 id="s9" class="reveal">Things that broke, and what I did</h2>
+    <div class="list reveal">
+      <div><span class="k">clay</span>Domain waterfall missed Ghanaian brands → switched to Claygent.</div>
+      <div><span class="k">register</span>Expired TLS certificate blocked a normal fetch → used a web extract tool.</div>
+      <div><span class="k">hubspot</span>Wrong trigger, a branch set to Meets by mistake, tasks on "Company owner" → fixed each and re-tested enrolment.</div>
+      <div><span class="k">n8n</span>Sheets writes failed in testing → the error path posted every row to Slack and logged it. Later runs log "ok".</div>
+      <div><span class="k">n8n</span>Test webhook gave 404 on a second call → it takes one call per click, so I used the production URL.</div>
+      <div><span class="k">secrets</span>The live export had real webhook URLs → replaced with a placeholder, cleared the sheet ID and checked the git history.</div>
+    </div>
+  </section>
+
+  <!-- Next -->
+  <section class="p-sec" aria-labelledby="s10">
+    <p class="label reveal">10 · next</p>
+    <h2 id="s10" class="reveal">What I'd do next</h2>
+    <ul class="dots reveal">
+      <li>Live Clay → HubSpot write-back, tested on one row, never touching ICP fit or lifecycle.</li>
+      <li>A monthly register diff in n8n to catch new brands. First real test: the January 2027 renewals.</li>
+      <li>Better contact coverage than 6 of 34, and buyer titles confirmed with Hubtel.</li>
+      <li>Send out-of-range fit scores to review (known gap, can't trigger today).</li>
+      <li>Approved claims and a sender in facts.md, then copy for the sendable cells only.</li>
+    </ul>
+  </section>
+
+  <ul class="big-links" aria-label="Contact">
+    <li><a href="https://github.com/danielkofia/hubtel-gtm-context-os" target="_blank" rel="noopener">Repo<sup aria-hidden="true">↗</sup></a></li>
+    <li><a href="https://www.linkedin.com/in/danielkofiagyei" target="_blank" rel="noopener">LinkedIn<sup aria-hidden="true">↗</sup></a></li>
+    <li><a href="mailto:danielkofia232@gmail.com">Email<sup aria-hidden="true">↗</sup></a></li>
+    <li><a href="../index.html">Home<sup aria-hidden="true">↗</sup></a></li>
+  </ul>
+  <footer class="foot">
+    <a href="https://github.com/danielkofia" target="_blank" rel="noopener">@danielkofia</a>
+    <span class="where">📍 Kumasi, Ghana <span aria-hidden="true">→</span> <span class="t" data-clock>--:--:--</span> <span>Accra local time</span></span>
+    <span class="note-line">Independent learning project. Not affiliated with or endorsed by Hubtel.</span>
+  </footer>
+</main>
+
+<dialog class="lightbox" id="lightbox" aria-label="Full-size image">
+  <button class="x" type="button" aria-label="Close">×</button>
+  <img src="" alt="">
+  <p></p>
+</dialog>
+</body>
+</html>
