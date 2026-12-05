@@ -335,3 +335,51 @@ html,body{overflow-x:clip}
 @supports not (overflow:clip){ .work-track{margin-right:0;padding-right:0} .polaroids{max-width:100vw} }
 .shown .reveal{opacity:1!important;transform:none!important}
 .chip-link{max-width:100%;overflow-wrap:anywhere}
+
+/* ---------- Toggle switch (row toy, angle toy) ---------- */
+.switch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#FAFAFA;border-radius:999px;padding:6px 12px 6px 6px;font:500 12.5px/1.2 var(--mono);color:var(--text);cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .25s var(--ease)}
+.switch:hover{transform:translateY(-1px)}
+.switch .knob{position:relative;width:30px;height:18px;border-radius:99px;background:#E4E4E7;flex:none;transition:background .25s}
+.switch .knob::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(17,17,19,.2);transition:transform .3s var(--ease)}
+.switch[aria-pressed="true"]{background:var(--accent-soft);border-color:#FBC9AE;color:var(--accent-ink)}
+.switch[aria-pressed="true"] .knob{background:var(--accent)}
+.switch[aria-pressed="true"] .knob::after{transform:translateX(12px)}
+
+/* row toy: break it */
+.pipe-top{display:grid;gap:8px}
+.pipe-top .switch{justify-self:start}
+.node.fail{border-color:#F04438;background:#FEF3F2;animation:shake .45s var(--ease)}
+.node.fail .note{background:#B42318}
+@keyframes shake{0%,100%{transform:scale(1.08) translateX(0)}20%{transform:scale(1.08) translateX(-4px)}40%{transform:scale(1.08) translateX(4px)}60%{transform:scale(1.08) translateX(-3px)}80%{transform:scale(1.08) translateX(2px)}}
+
+/* ---------- Copy cop ---------- */
+.cop-modes{display:flex;gap:6px;margin-bottom:10px}
+.cop-modes button{border:1px solid var(--line);background:#FAFAFA;border-radius:999px;padding:5px 11px;font:500 12px/1.2 var(--mono);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.cop-modes button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cop textarea{display:block;width:100%;resize:vertical;min-height:58px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#FAFAFA;font:500 14px/1.5 var(--sans);color:var(--ink);transition:border-color .2s,background .2s}
+.cop textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+.cop-view{margin-top:10px;font-size:14px;line-height:1.6;color:var(--text);min-height:1.6em;overflow-wrap:anywhere}
+.cop-view:empty{display:none}
+.cop-view mark{background:#FEE4E2;color:#B42318;border-radius:4px;padding:0 3px;text-decoration:underline wavy #F04438;text-underline-offset:3px}
+.cop-verdict{margin-top:10px;font:600 13px/1.4 var(--mono)}
+.cop-verdict.bad{color:#B42318}
+.cop-verdict.good{color:var(--green)}
+.cop-verdict .idle{color:var(--faint);font-weight:500}
+.cop-flags{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.cop-flags li{font-size:13px;line-height:1.45;color:var(--muted);background:#FAFAFA;border-radius:10px;padding:7px 10px}
+.cop-flags b{color:#B42318;font-family:var(--mono);font-weight:600;margin-right:4px}
+.cop-foot{margin:12px 2px 0;font:500 11.5px/1.5 var(--mono);color:var(--faint)}
+
+/* ---------- Pick the angle ---------- */
+.hypo-tag{display:inline-block;margin:0 0 12px;font:600 11px/1 var(--mono);padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink)}
+.angle-switches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:120px;margin-bottom:12px}
+.grid2 span{display:grid;place-items:center;height:34px;border-radius:9px;background:#FAFAFA;border:1px dashed #E4E4E7;font:600 13px/1 var(--mono);color:var(--faint);transition:background .3s,color .3s,transform .35s var(--ease),border-color .3s}
+.grid2 span.on{background:var(--ink);border-style:solid;border-color:var(--ink);color:#fff;transform:scale(1.08)}
+.grid2 span.on.held{background:repeating-linear-gradient(-45deg,#E4E4E7,#E4E4E7 5px,#F4F4F5 5px,#F4F4F5 10px);color:var(--ink);border-color:#D4D4D8}
+.angle-out{border-radius:14px;background:#FAFAFA;padding:14px 16px;min-height:108px}
+.angle-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.angle-head b{font-size:16px;color:var(--ink)}
+.angle-head .verdict{margin-top:0}
+.angle-out p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--text)}
+.angle-out p.angle-read{color:var(--muted);font-size:13px}

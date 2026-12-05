@@ -188,69 +188,256 @@
     };
   }
 
-  /* ---------- Toy 3: send a row Clay → n8n → Sheet + Slack ---------- */
+  /* ---------- Toy 3: send a row Clay → n8n → Sheet + Slack (with a "break it" switch) ----------
+     Mirrors n8n/clay-to-sheet.json: a hot row is written to Leads, then Slack gets a hot alert.
+     If the Leads write fails, the error path posts the row to Slack and logs leads_write_failed in Runs. */
   function mountPipe(root) {
     root.innerHTML = `
       <div class="toy-ui">
-        <button type="button" class="send" data-send>📄 Volta Bet · fit_score 85 <span class="go">send →</span></button>
+        <div class="pipe-top">
+          <button type="button" class="send" data-send>📄 Volta Bet · fit_score 85 <span class="go">send →</span></button>
+          <button type="button" class="switch" data-break aria-pressed="false"><span class="knob" aria-hidden="true"></span>💥 Sheets down</button>
+        </div>
         <div class="track">
           <div class="node" data-n="clay"><span class="ic" aria-hidden="true">🧱</span>Clay</div>
           <div class="wire" aria-hidden="true"></div>
           <div class="node" data-n="n8n"><span class="ic" aria-hidden="true">⚙️</span>n8n<span class="note">hot</span></div>
           <div class="wire" aria-hidden="true"></div>
           <div class="outs">
-            <div class="node" data-n="sheet"><span class="ic" aria-hidden="true">📗</span>Sheet<span class="note">+1 row</span></div>
-            <div class="node" data-n="slack"><span class="ic" aria-hidden="true">💬</span>Slack<span class="note">🔥 hot lead</span></div>
+            <div class="node" data-n="sheet"><span class="ic" aria-hidden="true">📗</span>Sheet<span class="note" data-note="sheet">+1 row</span></div>
+            <div class="node" data-n="slack"><span class="ic" aria-hidden="true">💬</span>Slack<span class="note" data-note="slack">🔥 hot lead</span></div>
           </div>
           <span class="packet p1" aria-hidden="true">85</span><span class="packet p2" aria-hidden="true">85</span>
         </div>
         <p class="pipe-status" aria-live="polite">one row, ready to go.</p>
       </div>`;
-    const trackEl = $('.track', root), status = $('.pipe-status', root), btn = $('[data-send]', root);
+    const trackEl = $('.track', root), status = $('.pipe-status', root), btn = $('[data-send]', root), brk = $('[data-break]', root);
     const nodes = Object.fromEntries($$('.node', root).map((n) => [n.dataset.n, n]));
+    const noteSheet = $('[data-note="sheet"]', root), noteSlack = $('[data-note="slack"]', root);
     const p1 = $('.p1', root), p2 = $('.p2', root);
     let busy = false;
+
+    const broken = () => brk.getAttribute('aria-pressed') === 'true';
+    const setBroken = (on) => { brk.setAttribute('aria-pressed', String(on)); reset(); status.textContent = on ? 'Sheets is down. Send the row and see what happens.' : 'one row, ready to go.'; };
+    brk.addEventListener('click', () => { if (!busy) setBroken(!broken()); });
 
     const center = (el) => {
       const a = el.getBoundingClientRect(), b = trackEl.getBoundingClientRect();
       return [a.left - b.left + a.width / 2 - 13, a.top - b.top + a.height / 2 - 8];
     };
     const tf = ([x, y], s = 1) => `translate(${x}px,${y}px) scale(${s})`;
+    // Never wait forever on an animation (background tabs can pause them).
+    const done = (a) => Promise.race([a.finished, sleep(900)]);
     const hit = (k) => nodes[k].classList.add('hit');
-    const reset = () => Object.values(nodes).forEach((n) => n.classList.remove('hit'));
+    const reset = () => Object.values(nodes).forEach((n) => n.classList.remove('hit', 'fail'));
+    const okText = 'Sheet: Leads row added · Slack: 🔥 hot lead alert · Runs: ok';
+    const failText = 'Leads write failed → error path posted the row to Slack · Runs: leads_write_failed. Lead not lost.';
 
     async function send(alive = () => true) {
       if (busy) return; busy = true; reset();
+      const fail = broken();
+      noteSheet.textContent = fail ? '✗ write failed' : '+1 row';
+      noteSlack.textContent = fail ? '⚠️ row saved here' : '🔥 hot lead';
       status.textContent = 'Clay: HTTP API column POSTs the row…';
       if (reduce) {
-        ['clay', 'n8n', 'sheet', 'slack'].forEach(hit);
-        status.textContent = 'n8n: fit_score 85 is 70 or higher → hot. Leads row added, Slack pinged 🔥';
+        hit('clay'); hit('n8n'); hit('slack');
+        if (fail) nodes.sheet.classList.add('hit', 'fail'); else hit('sheet');
+        status.textContent = fail ? failText : okText;
         busy = false; return;
       }
       const c = center(nodes.clay), n = center(nodes.n8n), sh = center(nodes.sheet), sl = center(nodes.slack);
       hit('clay');
       const opts = { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' };
       const leg1 = [{ transform: tf(c, .6), opacity: 0 }, { transform: tf(c), opacity: 1, offset: .2 }, { transform: tf(n), opacity: 1 }];
-      p1.animate(leg1, opts); await p2.animate(leg1, opts).finished;
+      p1.animate(leg1, opts); await done(p2.animate(leg1, opts));
       if (!alive()) { busy = false; return; }
       hit('n8n'); status.textContent = 'n8n: fit_score 85 is 70 or higher → hot';
       await sleep(450);
-      const a1 = p1.animate([{ transform: tf(n), opacity: 1 }, { transform: tf(sh), opacity: 1, offset: .85 }, { transform: tf(sh, .4), opacity: 0 }], opts);
-      const a2 = p2.animate([{ transform: tf(n), opacity: 1 }, { transform: tf(sl), opacity: 1, offset: .85 }, { transform: tf(sl, .4), opacity: 0 }], opts);
-      await Promise.all([a1.finished, a2.finished]);
-      hit('sheet'); hit('slack');
-      status.textContent = 'Sheet: Leads row added · Slack: 🔥 hot lead alert';
+      if (!fail) {
+        const a1 = p1.animate([{ transform: tf(n), opacity: 1 }, { transform: tf(sh), opacity: 1, offset: .85 }, { transform: tf(sh, .4), opacity: 0 }], opts);
+        const a2 = p2.animate([{ transform: tf(n), opacity: 1 }, { transform: tf(sl), opacity: 1, offset: .85 }, { transform: tf(sl, .4), opacity: 0 }], opts);
+        await Promise.all([done(a1), done(a2)]);
+        hit('sheet'); hit('slack');
+        status.textContent = okText;
+      } else {
+        // Both copies head for the Sheet; the write fails, one copy takes the error path to Slack.
+        p1.animate([{ transform: tf(n), opacity: 1 }, { transform: tf(sh), opacity: 1, offset: .85 }, { transform: tf(sh, .3), opacity: 0 }], opts);
+        await done(p2.animate([{ transform: tf(n), opacity: 1 }, { transform: tf(sh), opacity: 1 }], opts));
+        nodes.sheet.classList.add('hit', 'fail');
+        status.textContent = 'Sheet: write failed. Error output fires…';
+        await sleep(500);
+        await done(p2.animate([{ transform: tf(sh), opacity: 1 }, { transform: tf(sl), opacity: 1, offset: .85 }, { transform: tf(sl, .4), opacity: 0 }], opts));
+        hit('slack');
+        status.textContent = failText;
+      }
       busy = false;
     }
     btn.addEventListener('click', () => send());
     return {
-      async demo(alive) { if (!alive()) return; await send(alive); await sleep(2200); if (alive()) { reset(); status.textContent = 'one row, ready to go.'; } },
-      still() { ['clay', 'n8n', 'sheet', 'slack'].forEach(hit); status.textContent = 'Sheet: Leads row added · Slack: 🔥 hot lead alert'; },
+      async demo(alive) {
+        if (!alive()) return;
+        await send(alive); await sleep(2000);
+        if (!alive()) return;
+        setBroken(true); await sleep(900);
+        if (!alive()) return;
+        await send(alive); await sleep(2600);
+        if (alive()) setBroken(false);
+      },
+      still() { noteSheet.textContent = '+1 row'; noteSlack.textContent = '🔥 hot lead'; ['clay', 'n8n', 'sheet', 'slack'].forEach(hit); status.textContent = okText; },
+    };
+  }
+
+  /* ---------- Toy 4: Copy cop ----------
+     Every rule below comes from context/messaging/facts.md (Numbers to keep fuzzy,
+     Banned angles, Banned words, Never in copy, Voice notes for subjects).
+     The "don't name case-study customers" rule is left out on purpose: checking it
+     would mean putting real customer names in this file. A human checks that one. */
+  const COP_RULES = [
+    { re: /\b(?:cheapest|lowest fees?|best price)\b/gi, why: 'Banned word. Hubtel says it isn\'t for people who want "the cheapest fee".' },
+    { re: /\bunlock(?:s|ed|ing)?\b/gi, why: 'Banned word. Say "grow" or "collect".' },
+    { re: /\bnumber one\b|africa'?s most useful company/gi, why: 'Aspiration stated as fact.' },
+    { re: /\bpan-?african\b|\bcross-?border\b|\bmulti-?country\b/gi, why: 'No cross-border or pan-African claims about Hubtel.' },
+    { re: /\d+(?:\.\d+)?\s?%/g, why: 'A percentage. No fee number or unverified stat until Hubtel approves one.' },
+    { re: /\bGHS\s?\d[\d.,]*\s?(?:billion|bn|b|million|m)?\b/gi, why: 'Case-study figure, not verified yet.' },
+    { re: /\$\s?\d[\d.,]*\s?(?:million|billion|m|bn)?/gi, why: 'Revenue never goes in copy.' },
+    { re: /\b\d[\d,.]*\s?(?:million|m)\+?\s+(?:customers|users)\b|\b4m\+/gi, why: 'Mixes consumers and merchants. Only "about 8,000 businesses".' },
+    { re: /\b(?:722|700)\s+(?:staff|employees|people)\b/gi, why: 'Headcount never goes in copy.' },
+    { re: /\bguarantee(?:s|d)?\b|\bpromise(?:s|d)?\b/gi, why: 'No guarantees or promised lifts.' },
+    { re: /\bnotice 43\b|\bsegregated\b|\bcompliant\b/gi, why: 'No claims that funds are segregated, safe or compliant. Hubtel\'s position: Not found.' },
+    { re: /\bzeepay\b/gi, why: 'Never name Zeepay or use regulator fear.' },
+    { re: /\bfood\b|\brides?\b|\bsame-day deliver(?:y|ies)\b/gi, why: 'Consumer app lines don\'t belong in B2B copy.' },
+  ];
+  const SUBJECT_RULES = (t) => {
+    const out = [];
+    const words = t.trim().split(/\s+/).filter(Boolean);
+    if (words.length > 8) out.push({ hit: `${words.length} words`, why: 'Subject lines: 8 words or fewer.' });
+    if (/[A-Z]/.test(t)) out.push({ hit: 'Capitals', why: 'Subject lines are lowercase.' });
+    if (/!/.test(t)) out.push({ hit: '!', why: 'No exclamation marks in subjects.' });
+    if (/[()[\]{}]/.test(t)) out.push({ hit: 'brackets', why: 'No brackets in subjects.' });
+    return out;
+  };
+
+  function mountCop(root) {
+    root.innerHTML = `
+      <div class="toy-ui cop">
+        <div class="cop-modes" role="group" aria-label="What are you checking?">
+          <button type="button" data-mode="body" aria-pressed="true">email line</button>
+          <button type="button" data-mode="subject" aria-pressed="false">subject line</button>
+        </div>
+        <textarea rows="3" spellcheck="false" aria-label="Copy to check" placeholder="Paste a cold email line…"></textarea>
+        <div class="cop-view" aria-hidden="true"></div>
+        <div class="cop-verdict" aria-live="polite"></div>
+        <ul class="cop-flags"></ul>
+        <p class="cop-foot">Rules from facts.md. A human still approves every first email, and checks customer names by hand.</p>
+      </div>`;
+    const ta = $('textarea', root), view = $('.cop-view', root), verdict = $('.cop-verdict', root), flags = $('.cop-flags', root);
+    const modes = $$('[data-mode]', root);
+    let mode = 'body';
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const check = () => {
+      const t = ta.value;
+      if (!t.trim()) { view.innerHTML = ''; verdict.className = 'cop-verdict'; verdict.innerHTML = '<span class="idle">waiting for copy…</span>'; flags.innerHTML = ''; return; }
+      const ranges = [], found = [];
+      COP_RULES.forEach((r, i) => {
+        r.re.lastIndex = 0; let m;
+        while ((m = r.re.exec(t))) { if (!m[0]) { r.re.lastIndex++; continue; } ranges.push([m.index, m.index + m[0].length, i]); found.push({ hit: m[0], why: r.why }); }
+      });
+      if (mode === 'subject') found.push(...SUBJECT_RULES(t));
+      ranges.sort((a, b) => a[0] - b[0]);
+      let html = '', pos = 0;
+      ranges.forEach(([s, e]) => { if (s < pos) return; html += esc(t.slice(pos, s)) + '<mark>' + esc(t.slice(s, e)) + '</mark>'; pos = e; });
+      view.innerHTML = html + esc(t.slice(pos));
+      const n = found.length;
+      verdict.className = 'cop-verdict ' + (n ? 'bad' : 'good');
+      verdict.innerHTML = n ? `🚨 ${n} flag${n > 1 ? 's' : ''}. Not cleared.` : '✓ Cleared by the auto checks.';
+      flags.innerHTML = found.slice(0, 6).map((f) => `<li class="pop"><b>${esc(f.hit)}</b> ${esc(f.why)}</li>`).join('');
+    };
+    ta.addEventListener('input', check);
+    modes.forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.mode;
+      modes.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      ta.placeholder = mode === 'subject' ? 'Type a subject line…' : 'Paste a cold email line…';
+      check();
+    }));
+    check();
+
+    const setMode = (m) => { const b = modes.find((x) => x.dataset.mode === m); if (b) b.click(); };
+    const type = async (text, alive) => {
+      ta.value = ''; check();
+      for (const ch of text) { if (!alive()) return; ta.value += ch; check(); await sleep(28); }
+    };
+    return {
+      async demo(alive) {
+        const lines = [
+          ['body', 'Hubtel is the cheapest way to unlock 785% growth, guaranteed.'],
+          ['body', 'Who handles payouts for your Ghana players today?'],
+          ['subject', 'Quick question about payouts!!'],
+          ['subject', 'ghana payouts after your new licence'],
+        ];
+        for (const [m, line] of lines) {
+          if (!alive()) return;
+          setMode(m); await type(line, alive);
+          if (!alive()) return;
+          await sleep(1900);
+        }
+      },
+      still() { setMode('body'); ta.value = 'Hubtel is the cheapest way to unlock 785% growth, guaranteed.'; check(); },
+    };
+  }
+
+  /* ---------- Toy 5: Pick the angle (hypothetical) ----------
+     The 2 x 2 routing matrix from output/campaigns/gaming-operators/workflow-spec.md.
+     Honest label: neither signal has fired yet. The first register snapshot is the
+     baseline, so no brand is "new", and the hiring test found 0 ICP matches. */
+  const CELLS = {
+    'new-no': { cell: 'A', send: true, read: 'Just licensed, no payments hire.', angle: 'Ghana pay-in and payout rails for a new licence. One question: who handles Ghana payments?' },
+    'new-yes': { cell: 'B', send: true, read: 'Just licensed and hiring for payments.', angle: 'The integration work the new role will own. Hedge: the role may cover something else.' },
+    'old-no': { cell: 'C', send: false, read: 'Licensed before, nothing changed.', angle: 'Held. No timing signal, and any payments provider could send this. It waits for a signal.' },
+    'old-yes': { cell: 'D', send: true, read: 'Licensed before, now hiring for payments.', angle: 'The payments work an incoming hire inherits. Hedge: it may be a backfill.' },
+  };
+
+  function mountAngle(root) {
+    root.innerHTML = `
+      <div class="toy-ui angle">
+        <p class="hypo-tag">hypothetical · neither signal has fired yet</p>
+        <div class="angle-switches">
+          <button type="button" class="switch" data-sw="new" aria-pressed="false"><span class="knob" aria-hidden="true"></span>New to the register</button>
+          <button type="button" class="switch" data-sw="hire" aria-pressed="false"><span class="knob" aria-hidden="true"></span>Hiring for payments</button>
+        </div>
+        <div class="grid2" aria-hidden="true">
+          <span data-c="A">A</span><span data-c="B">B</span><span data-c="C">C</span><span data-c="D">D</span>
+        </div>
+        <div class="angle-out" aria-live="polite"></div>
+        <p class="cop-foot">From my workflow spec. In real life every brand is still in C: the first snapshot is the baseline, and the hiring test found 0 ICP matches.</p>
+      </div>`;
+    const swNew = $('[data-sw="new"]', root), swHire = $('[data-sw="hire"]', root), out = $('.angle-out', root);
+    const cells = $$('[data-c]', root);
+    const on = (b) => b.getAttribute('aria-pressed') === 'true';
+    const render = () => {
+      const k = (on(swNew) ? 'new' : 'old') + '-' + (on(swHire) ? 'yes' : 'no');
+      const c = CELLS[k];
+      cells.forEach((el) => el.classList.toggle('on', el.dataset.c === c.cell));
+      cells.forEach((el) => el.classList.toggle('held', el.dataset.c === c.cell && !c.send));
+      out.innerHTML = `<div class="pop"><div class="angle-head"><b>Cell ${c.cell}</b><span class="verdict ${c.send ? 'good' : 'bad'}">${c.send ? '✓ would send' : '🚫 held'}</span></div>
+        <p class="angle-read">${c.read}</p><p>${c.angle}</p></div>`;
+    };
+    [swNew, swHire].forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(!on(b))); render(); }));
+    render();
+    const set = (n, h) => { swNew.setAttribute('aria-pressed', String(n)); swHire.setAttribute('aria-pressed', String(h)); render(); };
+    return {
+      async demo(alive) {
+        for (const [n, h] of [[false, false], [true, false], [true, true], [false, true]]) {
+          if (!alive()) return; set(n, h); await sleep(1900);
+        }
+        if (alive()) set(false, false);
+      },
+      still() { set(false, false); },
     };
   }
 
   /* ---------- Mount toys and let them play themselves ---------- */
-  const MOUNTS = { router: mountRouter, signals: mountSignals, pipe: mountPipe };
+  const MOUNTS = { router: mountRouter, signals: mountSignals, pipe: mountPipe, cop: mountCop, angle: mountAngle };
   const toys = $$('[data-toy]').map((el) => ({ el, card: el.closest('.toy-card'), api: MOUNTS[el.dataset.toy](el) }));
 
   if (toys.length) {
