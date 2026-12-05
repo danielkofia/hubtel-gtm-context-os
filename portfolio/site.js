@@ -49,7 +49,7 @@
         </div>
       </article>`).join('') + `
       <article class="work-card slot-card">
-        <a class="work-visual" href="mailto:danielkofia232@gmail.com" aria-label="One slot open: email me">
+        <a class="work-visual" href="https://www.linkedin.com/in/danielkofiagyei" data-mail aria-label="One slot open: email me">
           <div class="ghost">your pipeline<br>here?<small>1 slot open · say hi →</small></div>
         </a>
         <div class="work-meta"><h3>Next build</h3><p>Loading… (it could be yours)</p></div>
@@ -67,6 +67,23 @@
     window.addEventListener('resize', sync);
     sync();
   }
+
+  /* ---------- Email: never written out raw in the page ----------
+     The address is put together here, only when the page runs, so it isn't
+     sitting in the HTML for scrapers. Without JS the links fall back to LinkedIn. */
+  const MAIL = ['danielkofia232', 'gmail.com'];
+  const mailto = () => `mailto:${MAIL[0]}@${MAIL[1]}?subject=${encodeURIComponent('Hi Daniel 👋')}`;
+  $$('a[data-mail]').forEach((a) => { a.href = mailto(); a.target = '_self'; });
+  $$('button.mail-btn').forEach((b) => {
+    const lbl = $('.lbl', b), orig = lbl.textContent;
+    b.addEventListener('click', () => {
+      if (b.classList.contains('sent')) return;
+      b.classList.add('sent');
+      lbl.textContent = 'Opening your mail app ✨';
+      setTimeout(() => { window.location.href = mailto(); }, reduce ? 0 : 450);
+      setTimeout(() => { b.classList.remove('sent'); lbl.textContent = orig; }, 2600);
+    });
+  });
 
   /* ---------- Toy 1: lead router (same rules as n8n/clay-to-sheet.json) ---------- */
   function route(scoreRaw, emailRaw) {
@@ -268,6 +285,18 @@
         }
       })();
     }
+  }
+
+  /* ---------- About photo row: tap a card to bring it forward ---------- */
+  const pol = $('.polaroids');
+  if (pol) {
+    const cards = $$('figure', pol);
+    const pick = (f) => cards.forEach((c) => c.classList.toggle('big', c === f && !c.classList.contains('big')));
+    cards.forEach((f) => {
+      f.addEventListener('click', () => pick(f));
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(f); } });
+    });
+    document.addEventListener('click', (e) => { if (!pol.contains(e.target)) cards.forEach((c) => c.classList.remove('big')); });
   }
 
   /* ---------- Reveal on scroll ---------- */
