@@ -269,6 +269,8 @@ button{font:inherit;color:inherit}
 .list div{padding:12px 0;font-size:15px;border-bottom:1px solid var(--line)}
 .list div:last-child{border-bottom:0}
 .list .k{display:block;font:500 11px/1 var(--mono);color:var(--faint);margin-bottom:4px}
+.list a{font:500 12.5px/1.4 var(--mono);color:var(--accent-ink);text-underline-offset:3px;white-space:nowrap}
+.list a:hover{color:var(--ink)}
 .gh{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--mono);padding:10px 14px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;transition:transform .25s var(--ease)}
 .gh:hover{transform:translateY(-2px)}
 .gh svg{width:15px;height:15px}

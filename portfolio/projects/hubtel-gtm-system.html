@@ -138,9 +138,26 @@
     </div>
   </section>
 
+  <!-- Claude Code -->
+  <section class="p-sec" aria-labelledby="s-cc">
+    <p class="label reveal">08 · claude code</p>
+    <h2 id="s-cc" class="reveal">How I built it with Claude Code</h2>
+    <p class="reveal">Claude Code was my main build tool. The trick: give it context and rules first, then check its work myself.</p>
+    <div class="list reveal">
+      <div><span class="k">context os</span>Research, ICP, personas and the signal matrix live in Markdown, every fact tagged Verified, INFERRED or Not found. Claude and every tool read it first. <a href="https://github.com/danielkofia/hubtel-gtm-context-os/tree/main/context" target="_blank" rel="noopener">context/</a></div>
+      <div><span class="k">claude.md</span>The root file maps the folders and sets the rules: cite a source, never invent numbers, log every change. The n8n one came from Claude asking me questions and writing down my answers. <a href="https://github.com/danielkofia/hubtel-gtm-context-os/blob/main/CLAUDE.md" target="_blank" rel="noopener">CLAUDE.md</a> · <a href="https://github.com/danielkofia/hubtel-gtm-context-os/blob/main/n8n/CLAUDE.md" target="_blank" rel="noopener">n8n/CLAUDE.md</a></div>
+      <div><span class="k">mcp + skills</span>n8n-mcp connected through .mcp.json (docs and validation only, no API key), plus 15 n8n skills. Claude looks nodes up instead of guessing, and validates the workflow before I import it. <a href="https://github.com/danielkofia/hubtel-gtm-context-os/blob/main/.mcp.json" target="_blank" rel="noopener">.mcp.json</a></div>
+      <div><span class="k">wireframe first</span>Trigger, input, branches, failure path and "done means" go on one card before any build. No wireframe, no workflow. <a href="https://github.com/danielkofia/hubtel-gtm-context-os/blob/main/n8n/wireframe.md" target="_blank" rel="noopener">n8n/wireframe.md</a></div>
+      <div><span class="k">security</span>Before the exported workflow went to a public repo, the Slack webhook became a placeholder and the sheet ID was removed. Then I checked the git history too. <a href="https://github.com/danielkofia/hubtel-gtm-context-os/blob/main/n8n/clay-to-sheet.json" target="_blank" rel="noopener">clay-to-sheet.json</a></div>
+      <div><span class="k">proof, not vibes</span>Every change goes in a weekly work log. A 200 from the webhook only means n8n got the row, so I checked Executions, the Sheet and Slack myself. <a href="https://github.com/danielkofia/hubtel-gtm-context-os/tree/main/work-log" target="_blank" rel="noopener">work-log/</a></div>
+    </div>
+    <figure class="shot wide reveal"><button class="frame" type="button" data-full="../assets/context-os-claude.png" data-caption="The Context OS open in VS Code: the folder map on the left, icp.md with its evidence grades on the right."><img src="../assets/context-os-claude.png" width="1897" height="1002" alt="VS Code with the hubtel-gtm-context-os repo open: the file tree shows .claude/skills, context with crm, icp, messaging and positioning folders, n8n, portfolio, work-log, .mcp.json and CLAUDE.md; the preview shows icp.md with a table of segments, proof and evidence grades." loading="lazy"></button><figcaption><b>The Context OS in VS Code.</b> Folders on the left, icp.md with its evidence grades on the right. Claude reads this before it builds.</figcaption></figure>
+    <p class="reveal" style="margin-top:22px"><a class="gh" href="https://github.com/danielkofia/hubtel-gtm-context-os" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>See it all in the repo</a></p>
+  </section>
+
   <!-- Results -->
   <section class="p-sec" aria-labelledby="s8">
-    <p class="label reveal">08 · results</p>
+    <p class="label reveal">09 · results</p>
     <h2 id="s8" class="reveal">Real numbers, small ones included</h2>
     <div class="tests reveal">
       <div><span class="k">domains</span><b>34/46</b><span>found by Claygent</span></div>
@@ -155,7 +172,7 @@
 
   <!-- What broke -->
   <section class="p-sec" aria-labelledby="s9">
-    <p class="label reveal">09 · what broke</p>
+    <p class="label reveal">10 · what broke</p>
     <h2 id="s9" class="reveal">Things that broke, and what I did</h2>
     <div class="list reveal">
       <div><span class="k">clay</span>Domain waterfall missed Ghanaian brands → switched to Claygent.</div>
@@ -169,7 +186,7 @@
 
   <!-- Next -->
   <section class="p-sec" aria-labelledby="s10">
-    <p class="label reveal">10 · next</p>
+    <p class="label reveal">11 · next</p>
     <h2 id="s10" class="reveal">What I'd do next</h2>
     <ul class="dots reveal">
       <li>Live Clay → HubSpot write-back, tested on one row, never touching ICP fit or lifecycle.</li>
